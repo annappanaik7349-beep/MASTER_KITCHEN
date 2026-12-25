@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="tagline">WELCOME TO MASTER KITCHEN</span>
+
+        <h1>Discover the Art of <span>Cooking</span></h1>
+
+        <p>
+            Explore delicious recipes, learn new cooking techniques
+            and bring happiness to your kitchen.
+        </p>
+
+        <form action="{{ url_for('recipes') }}" method="GET"
+              class="search-box">
+
+            <input type="search" name="search"
+                   placeholder="Search recipes or ingredients..."
+                   required>
+
+            <button type="submit">Search 🔍</button>
+        </form>
+
+        <a href="{{ url_for('recipes') }}" class="primary-btn">
+            Explore Recipes →
+        </a>
+    </div>
+
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=900"
+             alt="Freshly prepared food">
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <span>EXPLORE</span>
+        <h2>Recipe Categories</h2>
+        <p>Find your favourite food from different cuisines.</p>
+    </div>
+
+    <div class="category-grid">
+        {% for category in categories %}
+            <a class="category-card"
+               href="{{ url_for('recipes') }}?cuisine={{ category }}">
+                <h3>{{ category }}</h3>
+                <span>Explore →</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section featured-section">
+    <div class="section-heading">
+        <span>OUR COLLECTION</span>
+        <h2>Featured Recipes</h2>
+        <p>Handpicked delicious recipes for you.</p>
+    </div>
+
+    <div class="recipe-grid">
+        {% for recipe in featured %}
+            <article class="recipe-card">
+
+                <img
+                    src="{{ recipe_image_url(recipe.image) }}"
+                    alt="{{ recipe.title }}">
+
+                <div class="recipe-info">
+                    <span class="recipe-category">
+                        {{ recipe.cuisine }}
+                    </span>
+
+                    <h3>{{ recipe.title }}</h3>
+
+                    <p>{{ recipe.description }}</p>
+
+                    <div class="recipe-meta">
+                        ⏱ {{ recipe.total_time }} min
+                        ⭐ {{ recipe.average_rating }}/5
+                    </div>
+
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}"
+                       class="primary-btn">
+                        View Recipe →
+                    </a>
+                </div>
+            </article>
+        {% else %}
+            <p>No featured recipes available.</p>
+        {% endfor %}
+    </div>
+
+    <div class="center">
+        <a href="{{ url_for('recipes') }}" class="secondary-btn">
+            Explore More Recipes
+        </a>
+    </div>
+</section>
+
+<section class="about-section" id="about">
+    <h2>About Master Kitchen</h2>
+    <p>
+        Master Kitchen is your destination for discovering recipes
+        from around the world. Find ingredients, cooking instructions,
+        preparation times, photos and cooking videos.
+    </p>
+</section>
+
+<section class="about-section" id="contact">
+    <h2>Contact Us</h2>
+    <p>Have a delicious recipe to share? Join Master Kitchen and contribute!</p>
+    <a href="{{ url_for('register') }}" class="primary-btn">
+        Join Our Community
+    </a>
+</section>
+
+{% endblock %}

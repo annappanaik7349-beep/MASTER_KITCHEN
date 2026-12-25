@@ -1,0 +1,84 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+    <h1>Share Your Recipe 🍳</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input name="title" placeholder="Recipe Name" maxlength="150" required>
+
+        <textarea name="description"
+                  placeholder="Recipe Description" required></textarea>
+
+        <label>Ingredients (one per line)</label>
+        <textarea name="ingredients"
+                  placeholder="Rice - 2 cups&#10;Salt - 1 teaspoon"
+                  required></textarea>
+
+        <label>Step-by-step instructions (one per line)</label>
+        <textarea name="instructions"
+                  placeholder="Step 1: Prepare ingredients&#10;Step 2: Cook"
+                  required></textarea>
+
+        <fieldset class="image-upload-group">
+            <legend>Main recipe image</legend>
+            <label for="recipe-image">Choose the image used as the recipe cover</label>
+            <input id="recipe-image" type="file" name="image"
+                   accept=".jpg,.jpeg,.png,.webp" required>
+        </fieldset>
+
+        <label>YouTube Cooking Video URL</label>
+        <input type="url" name="video_url"
+               placeholder="https://www.youtube.com/watch?v=...">
+
+        <select name="cuisine">
+            <option>Indian</option>
+            <option>South Indian</option>
+            <option>North Indian</option>
+            <option>Chinese</option>
+            <option>Italian</option>
+            <option>American</option>
+        </select>
+
+        <select name="category">
+            <option>Breakfast</option>
+            <option>Main Course</option>
+            <option>Dessert</option>
+            <option>Snacks</option>
+        </select>
+
+        <select name="dietary">
+            <option>Vegetarian</option>
+            <option>Non-Vegetarian</option>
+            <option>Vegan</option>
+        </select>
+
+        <select name="difficulty">
+            <option>Easy</option>
+            <option>Medium</option>
+            <option>Hard</option>
+        </select>
+
+        <input type="number" name="prep_time"
+               placeholder="Preparation time (minutes)" min="0" max="1440" required>
+
+        <input type="number" name="cook_time"
+               placeholder="Cooking time (minutes)" min="0" max="1440" required>
+
+        <input type="number" name="servings"
+               placeholder="Number of servings" min="1" max="100" required>
+
+        <textarea name="nutrition"
+                  placeholder="Nutrition information (optional)"></textarea>
+
+        <button class="primary-btn">Publish Recipe</button>
+
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,211 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+
+<section class="detail-container">
+
+    <div class="detail-header">
+        <img
+            src="{{ recipe_image_url(recipe.image) }}"
+            alt="{{ recipe.title }}">
+
+        <div>
+            <span class="recipe-category">{{ recipe.cuisine }}</span>
+
+            <h1>{{ recipe.title }}</h1>
+
+            <p>{{ recipe.description }}</p>
+
+            <div class="detail-meta">
+                <span>⏱ Prep: {{ recipe.prep_time }} min</span>
+                <span>🔥 Cook: {{ recipe.cook_time }} min</span>
+                <span>🍽 Servings: {{ recipe.servings }}</span>
+                <span>⭐ {{ recipe.average_rating }}/5</span>
+            </div>
+
+            <p>Difficulty: {{ recipe.difficulty }}</p>
+            <p>Diet: {{ recipe.dietary }}</p>
+
+            {% if current_user.is_authenticated %}
+                <form action="{{ url_for('toggle_favorite', recipe_id=recipe.id) }}"
+                      method="POST">
+                    <button class="favorite-btn">
+                        ♥ Add / Remove Favorite
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if current_user.is_authenticated and recipe.user_id == current_user.id %}
+                <a href="{{ url_for('edit_recipe', recipe_id=recipe.id) }}"
+                   class="secondary-btn">Edit Recipe</a>
+
+                <form action="{{ url_for('delete_recipe', recipe_id=recipe.id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Delete this recipe?')">
+                    <button class="danger-btn">Delete Recipe</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-columns">
+
+        <div class="ingredients">
+            <h2>🥕 Ingredients</h2>
+
+            <ul class="ingredient-list">
+                {% for item in recipe.ingredients.splitlines() %}
+                    {% if item.strip() %}
+                        <li>
+                            <label class="ingredient-item">
+                                <input type="checkbox">
+                                <span>{{ format_ingredient(item.strip()) }}</span>
+                            </label>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="instructions">
+            <h2>👨‍🍳 Cooking Instructions</h2>
+
+            <ol class="instruction-list">
+                {% for step in recipe.instructions.splitlines() %}
+                    {% if step.strip() %}
+                        <li>{{ format_measurements(clean_instruction_step(step)) }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ol>
+        </div>
+
+    </div>
+
+    {% if recipe.nutrition %}
+        <section class="video-section">
+            <h2>Nutrition Information</h2>
+            <p>{{ recipe.nutrition }}</p>
+        </section>
+    {% endif %}
+
+    {% if video_id %}
+        <section class="video-section cooking-video-section">
+            <h2>🎥 How to Make {{ recipe.title }}</h2>
+
+            <div class="video-container">
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/{{ video_id }}"
+                    title="Cooking video for {{ recipe.title }}"
+                    allowfullscreen
+                    loading="lazy">
+                </iframe>
+            </div>
+            <p>
+                <a href="{{ recipe.video_url }}" target="_blank"
+                   rel="noopener noreferrer">Watch on YouTube</a>
+            </p>
+        </section>
+    {% elif recipe.video_url %}
+        <section class="video-section cooking-video-section">
+            <h2>🎥 How to Make {{ recipe.title }}</h2>
+            <p><a href="{{ recipe.video_url }}" target="_blank"
+                  rel="noopener noreferrer">Watch Cooking Video</a></p>
+        </section>
+    {% else %}
+        <section class="video-section cooking-video-section">
+            <h2>🎥 Cooking Video</h2>
+            <p>
+                <a href="https://www.youtube.com/results?search_query={{ (recipe.title ~ ' recipe cooking')|urlencode }}"
+                   target="_blank" rel="noopener noreferrer">
+                    Find a {{ recipe.title }} cooking video on YouTube
+                </a>
+            </p>
+        </section>
+    {% endif %}
+
+    {% if related %}
+        <section class="video-section">
+            <h2>Related Recipes</h2>
+            <div class="recipe-grid">
+                {% for related_recipe in related %}
+                    <article class="recipe-card">
+                        <img src="{{ recipe_image_url(related_recipe.image) }}"
+                             alt="{{ related_recipe.title }}">
+                        <div class="recipe-info">
+                            <span class="recipe-category">{{ related_recipe.cuisine }}</span>
+                            <h3>
+                                <a href="{{ url_for('recipe_detail', recipe_id=related_recipe.id) }}">
+                                    {{ related_recipe.title }}
+                                </a>
+                            </h3>
+                            <p>{{ related_recipe.description }}</p>
+                            <a class="primary-btn"
+                               href="{{ url_for('recipe_detail', recipe_id=related_recipe.id) }}">
+                                View Recipe
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="comments-section" id="reviews">
+        <h2>⭐ Ratings and Reviews</h2>
+
+        {% if current_user.is_authenticated %}
+            <form action="{{ url_for('rate_recipe', recipe_id=recipe.id) }}"
+                  method="POST">
+
+                <label>Rate this recipe:</label>
+
+                <select name="score" required>
+                    <option value="" disabled {% if not user_rating %}selected{% endif %}>
+                        Choose a rating
+                    </option>
+                    {% for n in range(1,6) %}
+                        <option value="{{ n }}"
+                            {% if user_rating and user_rating.score == n %}selected{% endif %}>
+                            {{ n }} Star{{ 's' if n > 1 else '' }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button class="primary-btn">Submit Rating</button>
+            </form>
+
+            <form action="{{ url_for('add_comment', recipe_id=recipe.id) }}"
+                  method="POST">
+
+                <textarea name="content"
+                          placeholder="Write your review..."
+                          maxlength="1000"
+                          required></textarea>
+
+                <button class="primary-btn">Post Comment</button>
+            </form>
+        {% else %}
+            <p>
+                <a href="{{ url_for('login', next=url_for('recipe_detail', recipe_id=recipe.id) ~ '#reviews') }}">
+                    Login
+                </a> to rate and comment.
+            </p>
+        {% endif %}
+
+        {% for comment in recipe.comments %}
+            <div class="comment">
+                <strong>{{ comment.user.username }}</strong>
+                <p>{{ comment.content }}</p>
+            </div>
+        {% else %}
+            <p>No reviews yet. Be the first!</p>
+        {% endfor %}
+
+    </section>
+
+</section>
+
+{% endblock %}

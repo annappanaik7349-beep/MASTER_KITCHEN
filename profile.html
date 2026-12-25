@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+
+<section class="section">
+    <h1>My Profile</h1>
+
+    <div class="profile-card">
+        <h2>{{ current_user.username }}</h2>
+        <p>{{ current_user.email }}</p>
+        <p>Member since {{ current_user.created_at.strftime('%d-%m-%Y') }}</p>
+        <p>My Recipes: {{ recipes|length }}</p>
+
+        <a href="{{ url_for('add_recipe') }}" class="primary-btn">
+            Add New Recipe
+        </a>
+    </div>
+
+    <h2>My Submitted Recipes</h2>
+
+    <div class="recipe-grid">
+        {% for recipe in recipes %}
+            <article class="recipe-card">
+                <img
+                    src="{{ recipe_image_url(recipe.image) }}"
+                    alt="{{ recipe.title }}">
+
+                <div class="recipe-info">
+                    <h3>{{ recipe.title }}</h3>
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}"
+                       class="primary-btn">View Recipe</a>
+                </div>
+            </article>
+        {% else %}
+            <p>You haven't submitted any recipes.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

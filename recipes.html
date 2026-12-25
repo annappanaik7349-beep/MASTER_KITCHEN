@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="section-heading">
+        <span>FIND YOUR FAVOURITE</span>
+        <h2>Explore All Recipes</h2>
+    </div>
+
+    <form method="GET" class="filter-form">
+
+        <input type="search" name="search"
+               value="{{ request.args.get('search', '') }}"
+               placeholder="Search recipe or ingredient">
+
+        <select name="cuisine">
+            <option value="">All Cuisines</option>
+            {% for c in ['Indian','South Indian','North Indian','Chinese','Italian','American'] %}
+                <option value="{{ c }}"
+                    {% if request.args.get('cuisine') == c %}selected{% endif %}>
+                    {{ c }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="category">
+            <option value="">All Categories</option>
+            <option>Breakfast</option>
+            <option>Main Course</option>
+            <option>Dessert</option>
+            <option>Snacks</option>
+        </select>
+
+        <select name="dietary">
+            <option value="">All Diets</option>
+            <option>Vegetarian</option>
+            <option>Non-Vegetarian</option>
+            <option>Vegan</option>
+        </select>
+
+        <button type="submit" class="primary-btn">Apply Filters</button>
+    </form>
+
+    <div class="recipe-grid">
+
+        {% for recipe in recipes %}
+
+            <article class="recipe-card">
+
+                <img
+                    src="{{ recipe_image_url(recipe.image) }}"
+                    alt="{{ recipe.title }}">
+
+                <div class="recipe-info">
+
+                    <span class="recipe-category">
+                        {{ recipe.cuisine }}
+                    </span>
+
+                    <h3>{{ recipe.title }}</h3>
+
+                    <p>{{ recipe.description }}</p>
+
+                    <div class="recipe-meta">
+                        ⏱ {{ recipe.total_time }} min
+                        ⭐ {{ recipe.average_rating }}
+                    </div>
+
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}"
+                       class="primary-btn">
+                        View Recipe
+                    </a>
+
+                    {% if current_user.is_authenticated %}
+                        <form action="{{ url_for('toggle_favorite', recipe_id=recipe.id) }}"
+                              method="POST">
+                            <button class="favorite-btn" type="submit">
+                                ♥ Add / Remove Favorite
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </div>
+            </article>
+
+        {% else %}
+            <div class="no-results">
+                <h2>😔 No recipes found!</h2>
+                <p>Try searching with another recipe or ingredient.</p>
+                <a href="{{ url_for('recipes') }}" class="primary-btn">
+                    View All Recipes
+                </a>
+            </div>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

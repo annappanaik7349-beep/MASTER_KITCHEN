@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+    <h1>Edit Recipe</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input name="title" value="{{ recipe.title }}" required>
+
+        <textarea name="description" required>{{ recipe.description }}</textarea>
+
+        <textarea name="ingredients" required>{{ format_ingredients(recipe.ingredients) }}</textarea>
+
+        <textarea name="instructions" required>{{ format_measurements(recipe.instructions) }}</textarea>
+
+        <p>Current image: {{ recipe.image or 'No image' }}</p>
+
+        <input type="file" name="image"
+               accept=".jpg,.jpeg,.png,.webp">
+
+        <input type="url" name="video_url"
+               value="{{ recipe.video_url or '' }}"
+               placeholder="YouTube video URL">
+
+        <select name="cuisine">
+            {% for item in ['Indian','South Indian','North Indian','Chinese','Italian','American'] %}
+                <option value="{{ item }}"
+                    {% if recipe.cuisine == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="category">
+            {% for item in ['Breakfast','Main Course','Dessert','Snacks'] %}
+                <option value="{{ item }}"
+                    {% if recipe.category == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="dietary">
+            {% for item in ['Vegetarian','Non-Vegetarian','Vegan'] %}
+                <option value="{{ item }}"
+                    {% if recipe.dietary == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="difficulty">
+            {% for item in ['Easy','Medium','Hard'] %}
+                <option value="{{ item }}"
+                    {% if recipe.difficulty == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <input type="number" name="prep_time" value="{{ recipe.prep_time }}" required>
+        <input type="number" name="cook_time" value="{{ recipe.cook_time }}" required>
+        <input type="number" name="servings" value="{{ recipe.servings }}" required>
+
+        <textarea name="nutrition">{{ recipe.nutrition or '' }}</textarea>
+
+        <button class="primary-btn">Update Recipe</button>
+    </form>
+</div>
+
+{% endblock %}

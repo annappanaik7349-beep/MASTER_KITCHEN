@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+
+<section class="section">
+    <h1>❤️ My Favorite Recipes</h1>
+
+    <div class="recipe-grid">
+        {% for item in favorites %}
+
+            <article class="recipe-card">
+
+                <img
+                    src="{{ recipe_image_url(item.recipe.image) }}"
+                    alt="{{ item.recipe.title }}">
+
+                <div class="recipe-info">
+                    <h3>{{ item.recipe.title }}</h3>
+
+                    <a class="primary-btn"
+                       href="{{ url_for('recipe_detail', recipe_id=item.recipe.id) }}">
+                        View Recipe
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('toggle_favorite', recipe_id=item.recipe.id) }}">
+                        <button class="danger-btn">Remove Favorite</button>
+                    </form>
+                </div>
+
+            </article>
+
+        {% else %}
+            <div class="no-results">
+                <p>You haven't saved any recipes yet.</p>
+                <a class="primary-btn" href="{{ url_for('recipes') }}">
+                    Explore Recipes
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

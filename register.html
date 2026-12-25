@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Master Kitchen{% endblock %}
+
+{% block content %}
+<section class="auth-container" aria-labelledby="register-heading">
+    <h1 id="register-heading">Join Master Kitchen</h1>
+    <p>Create an account to save favorites and share your recipes.</p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+        <label for="username">Username</label>
+        <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            maxlength="80"
+            value="{{ request.form.get('username', '') }}"
+            placeholder="Choose a username"
+            required
+        >
+
+        <label for="email">Email address</label>
+        <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            value="{{ request.form.get('email', '') }}"
+            placeholder="you@example.com"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            aria-describedby="password-hint"
+            placeholder="At least 8 characters"
+            required
+        >
+        <small id="password-hint">Use at least 8 characters.</small>
+
+        <button class="primary-btn" type="submit">Create account</button>
+    </form>
+
+    <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}
